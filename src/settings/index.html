@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UTC Converter — Settings</title>
+  </head>
+  <body class="min-h-screen bg-base-200 text-base-content">
+    <main class="mx-auto max-w-2xl space-y-6 p-6 sm:p-8">
+      <header>
+        <h1 class="text-2xl font-bold">Settings</h1>
+        <p class="mt-1 text-sm text-base-content/60">
+          Choose the timezones shown in the popup and the format used when copying a date.
+          Changes apply after saving.
+        </p>
+      </header>
+
+      <section class="space-y-2">
+        <h2 class="text-sm font-semibold uppercase tracking-wide text-base-content/60">
+          Add a timezone
+        </h2>
+        <div id="timezone-combobox" class="relative">
+          <input
+            id="timezone-search"
+            type="text"
+            class="input input-bordered w-full"
+            placeholder="Search timezones…"
+            autocomplete="off"
+            role="combobox"
+            aria-expanded="false"
+            aria-controls="timezone-results"
+            aria-autocomplete="list"
+            aria-label="Search timezones"
+          />
+          <ul
+            id="timezone-results"
+            class="menu absolute z-20 mt-1 max-h-64 w-full flex-nowrap overflow-auto rounded-box border border-base-300 bg-base-100 p-2 shadow-lg"
+            role="listbox"
+            aria-label="Matching timezones"
+            hidden
+          ></ul>
+        </div>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wide text-base-content/60">
+          Selected timezones
+        </h2>
+        <ul id="selected-list" class="space-y-2"></ul>
+        <p
+          id="selected-empty"
+          class="rounded-box border border-dashed border-base-300 p-4 text-center text-sm text-base-content/60"
+        >
+          No timezones selected. Add at least one.
+        </p>
+      </section>
+
+      <fieldset class="space-y-3">
+        <legend class="text-sm font-semibold uppercase tracking-wide text-base-content/60">
+          Copy format
+        </legend>
+        <div class="space-y-2">
+          <label
+            class="flex cursor-pointer items-center gap-3 rounded-box border border-base-300 bg-base-100 px-3 py-2"
+          >
+            <input type="radio" name="copy-format" value="iso" class="radio radio-sm" />
+            <span class="flex flex-col">
+              <span class="font-medium">ISO 8601</span>
+              <span data-example class="text-xs text-base-content/60"></span>
+            </span>
+          </label>
+          <label
+            class="flex cursor-pointer items-center gap-3 rounded-box border border-base-300 bg-base-100 px-3 py-2"
+          >
+            <input type="radio" name="copy-format" value="localed" class="radio radio-sm" />
+            <span class="flex flex-col">
+              <span class="font-medium">Your locale</span>
+              <span data-example class="text-xs text-base-content/60"></span>
+            </span>
+          </label>
+          <label
+            class="flex cursor-pointer items-center gap-3 rounded-box border border-base-300 bg-base-100 px-3 py-2"
+          >
+            <input type="radio" name="copy-format" value="dmy" class="radio radio-sm" />
+            <span class="flex flex-col">
+              <span class="font-medium">Day/month/year</span>
+              <span data-example class="text-xs text-base-content/60"></span>
+            </span>
+          </label>
+        </div>
+        <p class="text-xs text-base-content/60">Copied dates never include seconds.</p>
+      </fieldset>
+
+      <footer class="flex flex-wrap items-center gap-3 border-t border-base-300 pt-4">
+        <button id="save" type="button" class="btn btn-primary">Save</button>
+        <button id="reset" type="button" class="btn btn-ghost">Restore defaults</button>
+        <span id="status" class="text-sm text-base-content/70" role="status" aria-live="polite"></span>
+      </footer>
+    </main>
+    <script type="module" src="./index.ts"></script>
+  </body>
+</html>

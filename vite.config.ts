@@ -16,6 +16,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         popup: resolve(root, 'src/popup/index.html'),
+        settings: resolve(root, 'src/settings/index.html'),
         background: resolve(root, 'src/background.ts'),
       },
       output: {
