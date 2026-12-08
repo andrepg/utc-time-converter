@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "UTC Converter",
+  "version": "1.0.0",
+  "description": "Convert a selected UTC timestamp into multiple timezones.",
+  "permissions": ["contextMenus", "storage"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "UTC Converter",
+    "default_popup": "popup/index.html"
+  }
+}
