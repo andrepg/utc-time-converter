@@ -7,7 +7,7 @@ chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: MENU_ID,
-      title: 'Convert UTC',
+      title: 'Convert UTC Date Time',
       contexts: ['selection'],
     });
   });

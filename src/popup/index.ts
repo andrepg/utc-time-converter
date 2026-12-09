@@ -1,6 +1,6 @@
 import './styles.css';
 import { parseUtcDate } from '../core/date';
-import { DEFAULT_COPY_FORMAT, formatCopyDate } from '../core/format';
+import { COPY_FORMAT_LABELS, DEFAULT_COPY_FORMAT, formatCopyDate } from '../core/format';
 import { DEFAULT_TIMEZONES, convertToTimezone } from '../core/timezone';
 import {
   loadLastSelection,
@@ -16,20 +16,20 @@ const CHECK_ICON =
   '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="size-4 text-success" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>';
 
 const utcValue = document.querySelector<HTMLElement>('#utc-value');
+const utcLocale = document.querySelector<HTMLElement>('#utc-locale');
 const results = document.querySelector<HTMLUListElement>('#results');
 const emptyState = document.querySelector<HTMLElement>('#empty-state');
 const openSettings = document.querySelector<HTMLButtonElement>('#open-settings');
-const copyUtc = document.querySelector<HTMLButtonElement>('#copy-utc');
 const copyStatus = document.querySelector<HTMLElement>('#copy-status');
 
-if (!utcValue || !results || !emptyState || !openSettings || !copyUtc || !copyStatus) {
+if (!utcValue || !utcLocale || !results || !emptyState || !openSettings || !copyStatus) {
   throw new Error('Popup layout is missing required elements.');
 }
 
 const utcValueEl = utcValue;
+const utcLocaleEl = utcLocale;
 const resultsEl = results;
 const emptyStateEl = emptyState;
-const copyUtcEl = copyUtc;
 const copyStatusEl = copyStatus;
 
 let timezones: Timezone[] = DEFAULT_TIMEZONES.map((timezone) => ({ ...timezone }));
@@ -46,6 +46,26 @@ openSettings.addEventListener('click', () => {
 
 function announce(message: string): void {
   copyStatusEl.textContent = message;
+}
+
+/**
+ * Both header lines describe the selected instant (never the current clock):
+ * the UTC date exactly as a copy button would write it, and the same UTC date
+ * in the browser's locale for a human-readable reference.
+ */
+function renderHeader(): void {
+  if (!selectedDate) {
+    utcValueEl.textContent = 'No timestamp selected';
+    utcValueEl.title = 'Select a timestamp to convert';
+    utcLocaleEl.textContent = 'No timestamp selected';
+    utcLocaleEl.title = '';
+    return;
+  }
+
+  utcValueEl.textContent = formatCopyDate(selectedDate, 'UTC', copyFormat);
+  utcValueEl.title = `Selected UTC, copied as ${COPY_FORMAT_LABELS[copyFormat]}`;
+  utcLocaleEl.textContent = formatCopyDate(selectedDate, 'UTC', 'localed');
+  utcLocaleEl.title = 'Selected UTC in your browser locale';
 }
 
 function copyWithFallback(text: string): boolean {
@@ -108,87 +128,85 @@ function setupCopyButton(
   });
 }
 
-function renderEmpty(): void {
-  utcValueEl.textContent = 'No UTC timestamp selected yet';
-  resultsEl.replaceChildren();
-  resultsEl.hidden = true;
-  emptyStateEl.hidden = false;
-}
-
 function createResultRow(result: ConversionResult): HTMLLIElement {
   const item = document.createElement('li');
-  item.className = 'card border border-base-300 bg-base-100';
+  item.className =
+    'card border border-base-300 bg-base-100 transition-colors duration-150 hover:border-primary/40 hover:bg-primary/10';
 
   const body = document.createElement('div');
-  body.className = 'flex items-center justify-between gap-3 p-3';
+  body.className = 'flex items-center gap-3 p-3';
 
-  const info = document.createElement('div');
-  info.className = 'min-w-0';
-
-  const heading = document.createElement('div');
-  heading.className = 'flex items-center gap-2';
-
+  // Column 1: flag emoji.
   const flag = document.createElement('span');
-  flag.className = 'text-lg leading-none';
+  flag.className = 'w-5 shrink-0 text-center text-lg leading-none';
   flag.textContent = result.flag;
   flag.setAttribute('aria-hidden', 'true');
 
+  // Column 2 (middle): city/country on the first line, IANA timezone below.
+  // It sizes to its own content and only gives up width when the row is tight;
+  // the text is truncated with an ellipsis so rows never grow taller.
+  const identity = document.createElement('div');
+  identity.className = 'min-w-0 flex-initial';
+
   const label = document.createElement('p');
-  label.className = 'truncate font-semibold';
+  label.className = 'truncate text-sm font-semibold';
   label.textContent = result.label;
-  label.title = result.timezone;
+  label.title = result.label;
 
-  const date = document.createElement('p');
-  date.className = 'text-xs text-base-content/60';
-  date.textContent = result.date;
+  const zone = document.createElement('p');
+  zone.className = 'truncate text-[11px] text-base-content/60';
+  zone.textContent = result.timezone;
+  zone.title = result.timezone;
 
-  heading.append(flag, label);
-  info.append(heading, date);
+  identity.append(label, zone);
 
-  const actions = document.createElement('div');
-  actions.className = 'flex items-center gap-1';
+  // Column 3: the converted date + time, pushed to the trailing edge. The
+  // timestamp is itself a copy target, so the value looks and acts clickable.
+  const when = document.createElement('button');
+  when.type = 'button';
+  when.className =
+    'ml-auto shrink-0 cursor-pointer rounded-md px-2 py-1 font-mono text-sm tabular-nums transition-colors hover:bg-base-content/10 focus-visible:bg-base-content/10 focus-visible:outline-none';
+  when.textContent = `${result.date} ${result.time}`;
+  when.title = `Copy ${result.label} date and time`;
+  when.setAttribute('aria-label', `Copy ${result.label} date and time`);
 
-  const time = document.createElement('span');
-  time.className = 'font-mono text-lg tabular-nums';
-  time.textContent = result.time;
-
+  // Column 4: copy the date/time in the configured format.
   const copy = document.createElement('button');
   copy.type = 'button';
-  copy.className = 'btn btn-ghost btn-xs btn-square';
+  copy.className = 'btn btn-ghost btn-xs btn-square shrink-0';
   setupCopyButton(copy, `Copy ${result.label} date and time`, () =>
     selectedDate ? formatCopyDate(selectedDate, result.timezone, copyFormat) : '',
   );
 
-  actions.append(time, copy);
-  body.append(info, actions);
+  // Reuse the button's handler so the clipboard call, the check-mark flash and
+  // the live-region announcement stay identical for both affordances.
+  when.addEventListener('click', () => copy.click());
+
+  body.append(flag, identity, when, copy);
   item.append(body);
   return item;
-}
-
-function renderResults(utcDate: string, converted: ConversionResult[]): void {
-  utcValueEl.textContent = utcDate;
-  emptyStateEl.hidden = true;
-  resultsEl.hidden = false;
-  resultsEl.replaceChildren(...converted.map(createResultRow));
 }
 
 function render(selection: LastSelection | null): void {
   latestSelection = selection;
 
-  if (!selection) {
-    selectedDate = null;
-    copyUtcEl.disabled = true;
-    renderEmpty();
+  const date = selection
+    ? (parseUtcDate(selection.utcDate) ?? new Date(selection.timestamp))
+    : null;
+  selectedDate = date;
+  renderHeader();
+
+  if (!date) {
+    resultsEl.replaceChildren();
+    resultsEl.hidden = true;
+    emptyStateEl.hidden = false;
     return;
   }
 
-  const date = parseUtcDate(selection.utcDate) ?? new Date(selection.timestamp);
-  selectedDate = date;
-  copyUtcEl.disabled = false;
-
-  renderResults(
-    selection.utcDate,
-    timezones.map((timezone) => convertToTimezone(date, timezone)),
+  emptyStateEl.hidden = true;
+  resultsEl.hidden = false;
+  resultsEl.replaceChildren(
+    ...timezones.map((timezone) => createResultRow(convertToTimezone(date, timezone))),
   );
 }
 
@@ -196,10 +214,6 @@ function applySettings(settings: Settings): void {
   timezones = settings.timezones;
   copyFormat = settings.copyFormat;
 }
-
-setupCopyButton(copyUtcEl, 'Copy selected UTC date and time', () =>
-  selectedDate ? formatCopyDate(selectedDate, 'UTC', copyFormat) : '',
-);
 
 // The background opens this popup right after starting the storage write, so a
 // change may land while the initial read is still in flight.

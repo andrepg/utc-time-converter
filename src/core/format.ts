@@ -2,6 +2,13 @@ import type { CopyFormat } from '../types';
 
 export const DEFAULT_COPY_FORMAT: CopyFormat = 'iso';
 
+/** Short names for the clipboard formats, used in the popup and Settings. */
+export const COPY_FORMAT_LABELS: Record<CopyFormat, string> = {
+  iso: 'ISO 8601',
+  localed: 'Locale',
+  dmy: 'DD/MM/YYYY',
+};
+
 const COPY_FORMATS: CopyFormat[] = ['iso', 'localed', 'dmy'];
 
 export function isCopyFormat(value: unknown): value is CopyFormat {

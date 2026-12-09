@@ -4,8 +4,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite build --watch",
+    "run": "vite build --watch",
     "build": "tsc --noEmit && vite build",
+    "package": "npm run build && rm -f utc-time-converter.zip && cd dist && zip -r ../utc-time-converter.zip .",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
